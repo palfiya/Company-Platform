@@ -10,7 +10,7 @@
 
 ## Run locally
 
-Requirements: Node.js 22+, PostgreSQL 15+, npm.
+Requirements: Node.js 20.9+ (Node 22 or 24 recommended), PostgreSQL 15+, npm.
 
 ```bash
 npm install
@@ -20,7 +20,9 @@ npx prisma migrate dev
 npm run dev
 ```
 
-The first screen works with curated preview records. Listings are not represented as live employer inventory until connected feeds are configured. Set `GREENHOUSE_BOARD_TOKENS` and `LEVER_SITES` to public board identifiers; refresh with `/api/jobs/refresh` using a configured `CRON_SECRET`. Feed records retain their source URL and check time.
+The overview starts with curated preview records to show the product experience. They are not live employer inventory. Set `GREENHOUSE_BOARD_TOKENS` and `LEVER_SITES` to public board identifiers; refresh with `POST /api/jobs/refresh` and the header `Authorization: Bearer $CRON_SECRET`. Feed records retain their source URL and check time. The `/api/jobs` endpoint only returns records fetched into your configured database.
+
+Create a GitHub OAuth app for local development and set its callback URL to `http://localhost:3000/api/auth/callback/github`. Set `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`, and a strong random `AUTH_SECRET`. Auth.js stores users, OAuth accounts, and database sessions in PostgreSQL. `/workspace`, saved-role, application, and prep API routes require a signed-in session.
 
 ## Stack
 
@@ -30,4 +32,4 @@ Next.js 16 App Router, React 19, TypeScript, PostgreSQL, Prisma ORM, Auth.js, Zo
 
 Public ATS job board APIs power refreshable listings. Do not scrape login-only pages or bypass access controls. JD extraction is deterministic and source-grounded; future generative summaries must keep evidence linked to the original description and label uncertain inferences. HR email links open a prefilled draft for the user to review and send.
 
-See `docs/ROADMAP.md` for staged delivery and deployment notes.
+The database-backed APIs support user-owned saved roles, application tracking, and company prep sheets. See `docs/ROADMAP.md` for staged delivery and deployment notes.

@@ -1,0 +1,5 @@
+import { signIn } from "../../../auth";
+
+export default function LoginPage() {
+  return <main style={{minHeight:"100vh",display:"grid",placeItems:"center",background:"#f8f9f6",padding:24}}><section style={{width:"min(420px,100%)",background:"white",border:"1px solid #e8ebe6",borderRadius:14,padding:38,textAlign:"center"}}><img src="/brand-mark.svg" alt="CampusSignal" width="48" height="48" style={{marginBottom:20}}/><div style={{fontFamily:"Georgia,serif",fontSize:30,letterSpacing:-1}}>Make your next move.</div><p style={{fontSize:13,color:"#78837b",lineHeight:1.7,margin:"12px 0 24px"}}>Sign in to keep your opportunities, applications, and company prep in one private workspace.</p><form action={async () => { "use server"; await signIn("github", { redirectTo: "/workspace" }); }}><button style={{width:"100%",border:0,borderRadius:7,background:"#1b6445",color:"white",padding:"13px 16px",fontWeight:650,fontSize:12,cursor:"pointer"}}>Continue with GitHub</button></form><div style={{fontSize:10,color:"#929a94",marginTop:16}}>Your profile and saved roles are private to your account.</div></section></main>;
+}
