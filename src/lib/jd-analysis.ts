@@ -19,4 +19,13 @@ export function analyzeJobDescription(description: string) {
   return { skills, qualifications };
 }
 
+/** Gives a short source-grounded overview by retaining the opening sentences. */
+export function summarizeJobDescription(description: string) {
+  const plain = description.replace(/<[^>]*>/g," ").replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/\s+/g," ").trim();
+  const sentences = plain.match(/[^.!?]+[.!?]+|[^.!?]+$/g)?.map(sentence => sentence.trim()).filter(sentence => sentence.length > 25) ?? [];
+  const summary = sentences.slice(0,2).join(" ");
+  if (summary.length <= 360) return summary || plain.slice(0,360);
+  return `${summary.slice(0,357).replace(/\s+\S*$/,"")}…`;
+}
+
 function escapeRegex(value: string) { return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { summarizeJobDescription } from "@/lib/jd-analysis";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -8,7 +9,7 @@ export async function GET(request: Request) {
   const jobs = await prisma.job.findMany({
     where: { active: true, ...(q ? { OR: [{ title: { contains: q, mode: "insensitive" } }, { company: { contains: q, mode: "insensitive" } }, { description: { contains: q, mode: "insensitive" } }] } : {}), ...(kind ? { employmentType: kind } : {}) },
     orderBy: [{ postedAt: "desc" }, { firstSeenAt: "desc" }], take: 50,
-    select: { id: true, company: true, title: true, location: true, workplaceType: true, employmentType: true, sourceUrl: true, postedAt: true, lastSeenAt: true, skills: true, qualifications: true, feedSource: { select: { provider: true } } }
+    select: { id: true, company: true, title: true, location: true, workplaceType: true, employmentType: true, description: true, sourceUrl: true, postedAt: true, lastSeenAt: true, firstSeenAt: true, skills: true, qualifications: true, feedSource: { select: { provider: true } } }
   });
-  return NextResponse.json({ data: jobs, refreshedAt: new Date().toISOString() }, { headers: { "Cache-Control": "private, no-store" } });
+  return NextResponse.json({ data: jobs.map(({ description, ...job }) => ({ ...job, summary: summarizeJobDescription(description) })), refreshedAt: new Date().toISOString() }, { headers: { "Cache-Control": "private, no-store" } });
 }

@@ -6,8 +6,8 @@ const GreenhouseResponse = z.object({ jobs: z.array(z.object({ id: z.number(), t
 const LeverResponse = z.array(z.object({ id: z.string(), text: z.string(), hostedUrl: z.string().url(), categories: z.object({ location: z.string().optional(), commitment: z.string().optional() }).optional(), createdAt: z.number().optional(), descriptionPlain: z.string().optional(), description: z.string().optional(), additional: z.string().optional() }));
 
 export async function refreshPublicFeeds() {
-  const greenhouseTokens = (process.env.GREENHOUSE_BOARD_TOKENS ?? "").split(",").map(v => v.trim()).filter(v => /^[a-z0-9-]{1,80}$/i.test(v));
-  const leverSites = (process.env.LEVER_SITES ?? "").split(",").map(v => v.trim()).filter(v => /^[a-z0-9-]{1,80}$/i.test(v));
+  const greenhouseTokens = (process.env.GREENHOUSE_BOARD_TOKENS ?? "").split(",").map(v => v.trim()).filter(v => /^[a-z0-9-]{1,80}$/i.test(v)).slice(0,20);
+  const leverSites = (process.env.LEVER_SITES ?? "").split(",").map(v => v.trim()).filter(v => /^[a-z0-9-]{1,80}$/i.test(v)).slice(0,20);
   const configured = [...greenhouseTokens.map(boardToken => ({ provider: "GREENHOUSE", boardToken })), ...leverSites.map(boardToken => ({ provider: "LEVER", boardToken }))];
   const results = await Promise.all(configured.map(async source => {
     const sourceRecord = await prisma.feedSource.upsert({ where: { provider_boardToken: source }, create: { ...source, company: companyFromBoard(source.boardToken) }, update: {} });
