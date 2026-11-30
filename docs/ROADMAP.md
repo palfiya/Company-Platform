@@ -14,3 +14,6 @@ Connect the overview to live feed search and the signed-in student's actual prof
 
 ## Operations
 Deploy the included 15-minute Vercel Cron or schedule `/api/jobs/refresh` with another platform and `CRON_SECRET`; store source provenance and expire stale jobs. Add rate limits, audit events for sensitive actions, backups, retention controls, and monitoring before production. OAuth secrets, `AUTH_SECRET`, database credentials, and cron credentials belong in the hosting provider's secret store.
+
+## Stage 5 - Broader, safer job coverage
+Expand the public ATS adapters from Greenhouse and Lever to Ashby and SmartRecruiters. Parse and validate provider payloads, keep employer apply links on provider-approved HTTPS hosts, bound source counts, response sizes, timeouts, database work, and concurrency, and preserve old jobs when a feed is incomplete or capped. Configure only employer board identifiers that you trust; coverage is based on connected public boards and is not a universal web-wide job crawler.
