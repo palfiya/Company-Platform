@@ -2,14 +2,16 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "../../../../auth";
 import { prisma } from "@/lib/prisma";
+import { summarizeJobDescription } from "@/lib/jd-analysis";
 
 const input = z.object({ jobId: z.string().min(1).max(100) });
 
 export async function GET() {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
-  const saved = await prisma.savedJob.findMany({ where: { userId: session.user.id }, orderBy: { createdAt: "desc" }, include: { job: { select: { id: true, company: true, title: true, location: true, sourceUrl: true, postedAt: true } } } });
-  return NextResponse.json({ data: saved });
+  const saved = await prisma.savedJob.findMany({ where: { userId: session.user.id }, orderBy: { createdAt: "desc" }, include: { job: { include: { feedSource: { select: { provider: true } } } } } });
+  const data=saved.map(({job,...item})=>{const {description,...details}=job;return {...item,job:{...details,summary:summarizeJobDescription(description)}};});
+  return NextResponse.json({ data });
 }
 
 export async function POST(request: Request) {

@@ -8,4 +8,4 @@ export default auth(request => {
   return Response.redirect(signInUrl);
 });
 
-export const config = { matcher: ["/workspace/:path*", "/api/saved/:path*", "/api/applications/:path*", "/api/prep/:path*", "/api/dashboard/:path*"] };
+export const config = { matcher: ["/workspace/:path*", "/api/saved/:path*", "/api/applications/:path*", "/api/prep/:path*", "/api/dashboard/:path*", "/api/profile/:path*"] };

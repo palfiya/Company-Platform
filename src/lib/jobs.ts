@@ -1,17 +1,60 @@
 export type Opportunity = {
-  id: string; company: string; mark: string; title: string; location: string;
-  type: "Internship" | "Full-time"; workMode: string; posted: string; postedOrder: number;
-  tags: string[]; source: "Greenhouse" | "Lever" | "Preview"; sourceUrl: string;
-  salary?: string; summary: string; skills: string[]; eligibility: string[];
-  hiringContact?: { name: string; email: string };
+  id: string;
+  company: string;
+  mark: string;
+  title: string;
+  location: string;
+  type: "Internship" | "Full-time";
+  workMode: string;
+  posted: string;
+  postedOrder: number;
+  tags: string[];
+  source: "Greenhouse" | "Lever";
+  sourceUrl: string;
+  summary: string;
+  skills: string[];
+  eligibility: string[];
 };
 
-// Preview records keep the interface useful before a user configures a live feed.
-export const previewJobs: Opportunity[] = [
-  { id:"stripe-product",company:"Stripe",mark:"S",title:"Product Management Intern",location:"Bengaluru, India",type:"Internship",workMode:"Hybrid",posted:"2h ago",postedOrder:1,tags:["Product","Summer 2026","0–2 yrs"],source:"Preview",sourceUrl:"https://stripe.com/jobs",salary:"₹1.2L / month",summary:"Join a product team improving the financial infrastructure businesses rely on. The role partners with engineering, design, and operations to discover customer needs, shape product direction, and measure launches.",skills:["Product thinking","Customer research","Data analysis","Written communication"],eligibility:["Currently enrolled in an undergraduate program","Available for a 12-week internship","Strong analytical and communication skills"] },
-  { id:"figma-design",company:"Figma",mark:"F",title:"Software Engineer, University Grad",location:"Remote · India",type:"Full-time",workMode:"Remote",posted:"5h ago",postedOrder:2,tags:["Engineering","New grad","React"],source:"Preview",sourceUrl:"https://www.figma.com/careers/",salary:"₹24–32 LPA",summary:"Build thoughtful collaboration experiences used by teams around the world. You will work across the product stack with design and engineering peers to ship accessible, reliable features.",skills:["TypeScript","React","Web fundamentals","Testing"],eligibility:["Graduating in 2026","Experience building user-facing software","Comfortable collaborating across disciplines"] },
-  { id:"notion-analyst",company:"Notion",mark:"N",title:"Data Analyst Intern",location:"Mumbai, India",type:"Internship",workMode:"Hybrid",posted:"1d ago",postedOrder:3,tags:["Analytics","Summer 2026","SQL"],source:"Preview",sourceUrl:"https://www.notion.so/careers",salary:"₹90k / month",summary:"Help teams make better product decisions by building clear metrics, exploring user behavior, and turning questions into actionable insights alongside product and data science.",skills:["SQL","Python","Experiment design","Data visualization"],eligibility:["Enrolled in a quantitative degree program","Available for a 10-week internship","Experience communicating insights to varied audiences"] },
-  { id:"linear-design",company:"Linear",mark:"L",title:"Product Design Intern",location:"Remote · India",type:"Internship",workMode:"Remote",posted:"2d ago",postedOrder:4,tags:["Design","Summer 2026","Figma"],source:"Preview",sourceUrl:"https://linear.app/careers",salary:"₹80k–1L / month",summary:"Help create an exceptionally clear and fast product experience. Work from problem framing to polished interaction details with product, engineering, and research partners.",skills:["Interaction design","Prototyping","Visual systems","Product critique"],eligibility:["Portfolio showing interaction and systems thinking","Currently enrolled or recent graduate","Strong craft and attention to detail"] },
-  { id:"vercel-engineering",company:"Vercel",mark:"V",title:"Frontend Engineer Intern",location:"Bengaluru, India",type:"Internship",workMode:"Hybrid",posted:"3d ago",postedOrder:5,tags:["Engineering","Summer 2026","Next.js"],source:"Preview",sourceUrl:"https://vercel.com/careers",salary:"₹1L / month",summary:"Improve the tools and platform that help developers ship faster. You'll pair with experienced engineers on polished, performant interfaces and learn the full product development cycle.",skills:["JavaScript or TypeScript","React","CSS","Accessibility"],eligibility:["Currently pursuing a degree","Solid web fundamentals","A project or contribution you are proud of"] },
-  { id:"adobe-ux",company:"Adobe",mark:"A",title:"UX Research Intern",location:"Noida, India",type:"Internship",workMode:"On-site",posted:"4d ago",postedOrder:6,tags:["Research","Summer 2026","Design"],source:"Preview",sourceUrl:"https://careers.adobe.com/",salary:"₹75k / month",summary:"Plan and conduct research that helps creative teams understand user needs. Synthesize interviews and usability studies into clear findings and collaborate with designers to apply them.",skills:["Interviewing","Usability testing","Synthesis","Presentation"],eligibility:["Coursework in human-computer interaction or related field","Research case study or project","Comfortable presenting research"] }
-];
+export type JobRecord = {
+  id: string;
+  company: string;
+  title: string;
+  location: string | null;
+  workplaceType: string | null;
+  employmentType: string | null;
+  description?: string;
+  summary?: string;
+  sourceUrl: string;
+  postedAt: string | Date | null;
+  firstSeenAt: string | Date;
+  skills: string[];
+  qualifications: string[];
+  feedSource: { provider: string };
+};
+
+export function toOpportunity(job: JobRecord): Opportunity {
+  const postedValue=job.postedAt??job.firstSeenAt;
+  const postedDate=postedValue instanceof Date?postedValue:new Date(postedValue);
+  const ageHours=Math.max(0,Math.floor((Date.now()-postedDate.getTime())/3_600_000));
+  const posted=ageHours<1?"Just now":ageHours<24?`${ageHours}h ago`:`${Math.floor(ageHours/24)}d ago`;
+  const description=job.description??"";
+  const inferredMode=job.workplaceType??( /remote/i.test(`${job.location??""} ${description.slice(0,900)}`)?"Remote":/hybrid/i.test(description.slice(0,900))?"Hybrid":"Not specified");
+  return {
+    id:job.id,
+    company:job.company,
+    mark:job.company.trim().slice(0,1).toUpperCase()||"?",
+    title:job.title,
+    location:job.location??"Location not specified",
+    type:/intern/i.test(`${job.employmentType??""} ${job.title}`)?"Internship":"Full-time",
+    workMode:inferredMode,
+    posted,
+    postedOrder:postedDate.getTime()||0,
+    tags:job.skills.slice(0,3),
+    source:job.feedSource.provider==="GREENHOUSE"?"Greenhouse":"Lever",
+    sourceUrl:job.sourceUrl,
+    summary:job.summary??description.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,360),
+    skills:job.skills,
+    eligibility:job.qualifications.slice(0,5)
+  };
+}

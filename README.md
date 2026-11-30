@@ -20,7 +20,7 @@ npx prisma migrate dev
 npm run dev
 ```
 
-The overview starts with curated preview records to show the product experience. They are not live employer inventory. Set `GREENHOUSE_BOARD_TOKENS` and `LEVER_SITES` to public board identifiers; `vercel.json` schedules the protected `GET /api/jobs/refresh` route every 15 minutes after deployment. Manual refresh accepts `POST /api/jobs/refresh` with `Authorization: Bearer $CRON_SECRET`. Feed records retain their source URL and check time. The `/api/jobs` endpoint only returns records fetched into your configured database.
+The opportunities list shows only records fetched from employer boards; it does not mix in sample jobs. Set `GREENHOUSE_BOARD_TOKENS` and `LEVER_SITES` to public board identifiers; `vercel.json` schedules the protected `GET /api/jobs/refresh` route every 15 minutes after deployment. Manual refresh accepts `POST /api/jobs/refresh` with `Authorization: Bearer $CRON_SECRET`. Feed records retain their source URL and check time. The `/api/jobs` endpoint only returns records fetched into your configured database.
 
 Create a GitHub OAuth app for local development and set its callback URL to `http://localhost:3000/api/auth/callback/github`. Set `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`, and a strong random `AUTH_SECRET`. Auth.js stores users, OAuth accounts, and database sessions in PostgreSQL. `/workspace`, saved-role, application, and prep API routes require a signed-in session.
 
@@ -32,4 +32,4 @@ Next.js 16 App Router, React 19, TypeScript, PostgreSQL, Prisma ORM, Auth.js, Zo
 
 Public ATS job board APIs power refreshable listings. Do not scrape login-only pages or bypass access controls. JD extraction and summaries are deterministic and source-grounded; compare them with the employer description. Enter an HR email only after verifying it on an official employer source; CampusSignal opens a prefilled draft for review and the user sends it from their mail client.
 
-The database-backed APIs support user-owned saved roles, application tracking, and company prep sheets. See `docs/API.md` for request shapes and `docs/ROADMAP.md` for staged delivery and deployment notes.
+The private workspace supports saved roles, application status and follow-up dates, editable company preparation checklists, and student preferences for ranking jobs by role and location. The overview uses database counts and only shows employer listings fetched from connected public boards. See `docs/API.md` for request shapes and `docs/ROADMAP.md` for staged delivery and deployment notes.
